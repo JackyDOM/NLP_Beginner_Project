@@ -6890,3 +6890,590 @@ export type CSRFTokenInput = z.infer<typeof csrfTokenSchema>
 
 
 ============================
+
+// app-news-id-NewsArticleClient.tsx:
+//this is the old version
+// 'use client'
+
+// import { useEffect, useState } from 'react'
+// import Image from 'next/image'
+// import Link from 'next/link'
+// import Header from '@/components/Header'
+// import Footer from '@/components/Footer'
+// import RelatedNews from '@/components/news/RelatedNews'
+// import { useLanguage } from '@/lib/LanguageContext'
+// import { formatDate } from '@/lib/utils'
+
+// interface NewsArticle {
+//   id: string
+//   title: string
+//   content: string
+//   excerpt: string
+//   featuredImage: string | null
+//   publishedAt: string
+//   author: {
+//     username: string
+//   }
+// }
+
+// interface NewsArticleClientProps {
+//   initialArticle: NewsArticle
+//   articleId: string
+// }
+
+// export default function NewsArticleClient({ 
+//   initialArticle, 
+//   articleId 
+// }: NewsArticleClientProps) {
+//   const { language } = useLanguage()
+//   const [article, setArticle] = useState<NewsArticle>(initialArticle)
+//   const [relatedArticles, setRelatedArticles] = useState<NewsArticle[]>([])
+  
+//   useEffect(() => {
+//     // Refetch article when language changes
+//     const fetchArticle = async () => {
+//       try {
+//         const lang = language === 'en' ? 'en' : 'kh'
+//         const response = await fetch(`/api/public/news/${articleId}?lang=${lang}`)
+//         const data = await response.json()
+        
+//         if (data.success) {
+//           setArticle(data.data)
+//         }
+//       } catch (error) {
+//         console.error('Error fetching article:', error)
+//       }
+//     }
+
+//     fetchArticle()
+//   }, [articleId, language])
+
+//   useEffect(() => {
+//     const fetchRelatedArticles = async () => {
+//       try {
+//         const lang = language === 'en' ? 'en' : 'kh'
+//         const response = await fetch(`/api/public/news?limit=3&lang=${lang}`)
+//         const data = await response.json()
+        
+//         if (data.success && data.data.articles) {
+//           setRelatedArticles(data.data.articles.filter((a: NewsArticle) => a.id !== articleId).slice(0, 3))
+//         }
+//       } catch (error) {
+//         console.error('Error fetching related articles:', error)
+//       }
+//     }
+
+//     fetchRelatedArticles()
+//   }, [articleId, language])
+
+//   const handleShareFacebook = () => {
+//     if (typeof window !== 'undefined') {
+//       const url = window.location.href
+//       const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`
+//       window.open(facebookShareUrl, '_blank', 'width=600,height=400')
+//     }
+//   }
+
+//   const handleShareTelegram = () => {
+//     if (typeof window !== 'undefined' && article) {
+//       const url = window.location.href
+//       const text = article.title
+//       const telegramShareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`
+//       window.open(telegramShareUrl, '_blank')
+//     }
+//   }
+
+//   const copyToClipboard = async () => {
+//     if (typeof window !== 'undefined') {
+//       try {
+//         await navigator.clipboard.writeText(window.location.href)
+//         alert(language === 'en' ? 'Link copied to clipboard!' : 'បានចម្លងតំណភ្ជាប់រួចរាល់!')
+//       } catch (err) {
+//         console.error('Failed to copy:', err)
+//       }
+//     }
+//   }
+
+//   return (
+//     <main>
+//       <Header />
+
+//       <section
+//         className="relative w-full h-[320px] md:h-[380px] lg:h-[390px] flex items-center"
+//         style={{
+//           background: 'linear-gradient(85deg, rgba(7, 63, 44, 0.98) 0%, rgba(7, 63, 44, 0.85) 45%, rgba(7, 63, 44, 0.5) 98%)',
+//           overflow: 'hidden'
+//         }}
+//       >
+//         {article.featuredImage && (
+//           <>
+//             {/* Blurred copy fills the full banner width */}
+//             <Image
+//               src={article.featuredImage}
+//               alt=""
+//               aria-hidden
+//               fill
+//               sizes="100vw"
+//               className="object-cover scale-110 blur-2xl pointer-events-none"
+//               style={{ opacity: 0.68 }}
+//             />
+//           </>
+//         )}
+
+//         {/* Green overlay: now BEFORE the sharp photo, so it doesn't cover it */}
+//         <div className="absolute inset-0 bg-gradient-to-r from-[#07513c] to-transparent opacity-80 pointer-events-none" />
+
+//         {article.featuredImage && (
+//           /* Whole photo, never cropped */
+//           <div className="absolute inset-y-0 right-0 w-full md:w-auto md:aspect-[16/9] md:max-w-full md:[mask-image:linear-gradient(to_right,transparent,black_25%)]">
+//             <Image
+//               src={article.featuredImage}
+//               alt={article.title}
+//               fill
+//               className="object-contain md:object-right pointer-events-none opacity-50 md:opacity-100"
+//               priority
+//               quality={90}
+//               sizes="(max-width: 768px) 100vw, 700px"
+//             />
+//           </div>
+//         )}
+
+//         <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col justify-center h-full px-4">
+//           <h1 className="text-white text-2xl sm:text-3xl md:text-[2rem] font-bold max-w-2xl mb-4 drop-shadow-lg leading-relaxed">
+//             {article.title}
+//           </h1>
+//           <div className="flex items-center gap-4">
+//             <div
+//               className="text-xs font-medium px-3 py-1 rounded-lg"
+//               style={{ backgroundColor: '#D1FAEA', color: '#04784A' }}
+//             >
+//               {formatDate(article.publishedAt, language as 'en' | 'kh')}
+//             </div>
+//           </div>
+//         </div>
+//         <div className="absolute inset-0 bg-gradient-to-r from-[#07513c] to-transparent opacity-80 pointer-events-none" />
+//       </section>
+      
+//       {/* Article Content */}
+//       <article className="py-12 px-4 bg-white">
+//         <div className="max-w-6xl mx-auto">
+//           {/* Social Share and Back Button */}
+//           <div className="flex items-center justify-between mb-8">
+//             <Link 
+//               href="/news"
+//               className="text-green-600 hover:text-green-700 text-sm font-medium inline-flex items-center gap-2"
+//             >
+//               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+//                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+//               </svg>
+//               {language === 'en' ? 'Back to News' : 'ត្រលប់ទៅព័ត៌មាន'}
+//             </Link>
+            
+//             <div className="flex items-center gap-2">
+//               <span className="text-gray-600 text-sm mr-2">{language === 'en' ? 'Share' : 'ចែករំលែក'}</span>
+//               <button 
+//                 onClick={handleShareFacebook}
+//                 className="w-9 h-9 bg-[#1877F2] hover:bg-[#0d66d0] rounded-md flex items-center justify-center text-white transition-colors"
+//                 title={language === 'en' ? 'Share on Facebook' : 'ចែករំលែកនៅ Facebook'}
+//               >
+//                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+//                   <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+//                 </svg>
+//               </button>
+//               <button 
+//                 onClick={handleShareTelegram}
+//                 className="w-9 h-9 bg-[#0088cc] hover:bg-[#006da8] rounded-md flex items-center justify-center text-white transition-colors"
+//                 title={language === 'en' ? 'Share on Telegram' : 'ចែករំលែកនៅ Telegram'}
+//               >
+//                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+//                   <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+//                 </svg>
+//               </button>
+//               <button 
+//                 onClick={copyToClipboard}
+//                 className="w-9 h-9 bg-gray-700 hover:bg-gray-600 rounded-md flex items-center justify-center text-white transition-colors"
+//                 title={language === 'en' ? 'Copy link' : 'ចម្លងតំណភ្ជាប់'}
+//               >
+//                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+//                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+//                 </svg>
+//               </button>
+//             </div>
+//           </div>
+
+//           {/* Article Body */}
+//           <div className="prose prose-lg max-w-none">
+//             {/* Content paragraphs */}
+//             <div 
+//               dangerouslySetInnerHTML={{ __html: article.content }}
+//               className="text-gray-700 leading-relaxed space-y-6"
+//             />
+//           </div>
+
+//           {/* Bottom Share */}
+//           <div className="mt-12 pt-6 border-t border-gray-200">
+//             <div className="flex items-center gap-2">
+//               <span className="text-gray-600 text-sm">{language === 'en' ? 'Share' : 'ចែករំលែក'}</span>
+//               <button 
+//                 onClick={handleShareFacebook}
+//                 className="w-9 h-9 bg-[#1877F2] hover:bg-[#0d66d0] rounded-md flex items-center justify-center text-white transition-colors"
+//                 title={language === 'en' ? 'Share on Facebook' : 'ចែករំលែកនៅ Facebook'}
+//               >
+//                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+//                   <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+//                 </svg>
+//               </button>
+//               <button 
+//                 onClick={handleShareTelegram}
+//                 className="w-9 h-9 bg-[#0088cc] hover:bg-[#006da8] rounded-md flex items-center justify-center text-white transition-colors"
+//                 title={language === 'en' ? 'Share on Telegram' : 'ចែករំលែកនៅ Telegram'}
+//               >
+//                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+//                   <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+//                 </svg>
+//               </button>
+//               <button 
+//                 onClick={copyToClipboard}
+//                 className="w-9 h-9 bg-gray-700 hover:bg-gray-600 rounded-md flex items-center justify-center text-white transition-colors"
+//                 title={language === 'en' ? 'Copy link' : 'ចម្លងតំណភ្ជាប់'}
+//               >
+//                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+//                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+//                 </svg>
+//               </button>
+//             </div>
+//           </div>
+//         </div>
+//       </article>
+      
+//       {/* Related Articles Section */}
+//       <RelatedNews articles={relatedArticles} />
+      
+//       <Footer />
+//     </main>
+//   )
+// }
+
+
+// with the new banner update
+// 'use client'
+
+// import { useEffect, useState } from 'react'
+// import Image from 'next/image'
+// import Link from 'next/link'
+// import Header from '@/components/Header'
+// import Footer from '@/components/Footer'
+// import RelatedNews from '@/components/news/RelatedNews'
+// import { useLanguage } from '@/lib/LanguageContext'
+// import { formatDate } from '@/lib/utils'
+
+// interface NewsArticle {
+//   id: string
+//   title: string
+//   content: string
+//   excerpt: string
+//   featuredImage: string | null
+//   publishedAt: string
+//   author: {
+//     username: string
+//   }
+// }
+
+// interface NewsArticleClientProps {
+//   initialArticle: NewsArticle
+//   articleId: string
+// }
+
+// export default function NewsArticleClient({
+//   initialArticle,
+//   articleId
+// }: NewsArticleClientProps) {
+//   const { language } = useLanguage()
+
+//   const [article, setArticle] = useState<NewsArticle>(initialArticle)
+//   const [relatedArticles, setRelatedArticles] = useState<NewsArticle[]>([])
+
+//   // Fetch article when language changes
+//   useEffect(() => {
+//     const fetchArticle = async () => {
+//       try {
+//         const lang = language === 'en' ? 'en' : 'kh'
+
+//         const response = await fetch(
+//           `/api/public/news/${articleId}?lang=${lang}`
+//         )
+
+//         if (!response.ok) {
+//           throw new Error('Failed to fetch article')
+//         }
+
+//         const data = await response.json()
+
+//         if (data.success) {
+//           setArticle(data.data)
+//         }
+//       } catch (error) {
+//         console.error('Error fetching article:', error)
+//       }
+//     }
+
+//     fetchArticle()
+//   }, [articleId, language])
+
+//   // Fetch related articles
+//   useEffect(() => {
+//     const fetchRelatedArticles = async () => {
+//       try {
+//         const lang = language === 'en' ? 'en' : 'kh'
+
+//         const response = await fetch(
+//           `/api/public/news?limit=3&lang=${lang}`
+//         )
+
+//         if (!response.ok) {
+//           throw new Error('Failed to fetch related articles')
+//         }
+
+//         const data = await response.json()
+
+//         if (data.success && data.data.articles) {
+//           setRelatedArticles(
+//             data.data.articles
+//               .filter((a: NewsArticle) => a.id !== articleId)
+//               .slice(0, 3)
+//           )
+//         }
+//       } catch (error) {
+//         console.error('Error fetching related articles:', error)
+//       }
+//     }
+
+//     fetchRelatedArticles()
+//   }, [articleId, language])
+
+//   // Share on Facebook
+//   const handleShareFacebook = () => {
+//     if (typeof window !== 'undefined') {
+//       const url = window.location.href
+
+//       const facebookShareUrl =
+//         `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`
+
+//       window.open(
+//         facebookShareUrl,
+//         '_blank',
+//         'width=600,height=400'
+//       )
+//     }
+//   }
+
+//   // Share on Telegram
+//   const handleShareTelegram = () => {
+//     if (typeof window !== 'undefined' && article) {
+//       const url = window.location.href
+//       const text = article.title
+
+//       const telegramShareUrl =
+//         `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`
+
+//       window.open(telegramShareUrl, '_blank')
+//     }
+//   }
+
+//   // Copy article link
+//   const copyToClipboard = async () => {
+//     if (typeof window !== 'undefined') {
+//       try {
+//         await navigator.clipboard.writeText(window.location.href)
+
+//         alert(
+//           language === 'en'
+//             ? 'Link copied to clipboard!'
+//             : 'បានចម្លងតំណភ្ជាប់រួចរាល់!'
+//         )
+//       } catch (err) {
+//         console.error('Failed to copy:', err)
+//       }
+//     }
+//   }
+
+//   const isEn = language === 'en'
+//   // Khmer stacks marks above and below letters, so it needs taller lines
+//   const titleLeading = isEn ? 'leading-[1.25]' : 'leading-[1.7]'
+
+//   // Turn #hashtags in the article text into small green labels
+//   const contentHtml = article.content
+//     .split(/(<[^>]*>)/)
+//     .map((part) =>
+//       part.startsWith('<')
+//         ? part
+//         : part.replace(
+//             /(^|\s|&nbsp;)(#[^\s#<&]+)/g,
+//             '$1<span class="inline-block rounded-full bg-[#EAF3EE] px-3 text-sm font-medium text-[#0F5C40]">$2</span>'
+//           )
+//     )
+//     .join('')
+
+//   const shareButton =
+//     'flex h-9 w-9 items-center justify-center rounded-md text-white transition-colors'
+
+//   // A plain render function, so the buttons are not remounted on every render
+//   const renderShare = () => {
+//     return (
+//       <div className="flex items-center gap-2.5">
+//         <span className="mr-2 text-sm text-gray-600">
+//           {isEn ? 'Share' : 'ចែករំលែក'}
+//         </span>
+
+//         <button
+//           type="button"
+//           onClick={handleShareFacebook}
+//           className={`${shareButton} bg-[#1877F2] hover:bg-[#0d66d0]`}
+//           title={isEn ? 'Share on Facebook' : 'ចែករំលែកនៅ Facebook'}
+//           aria-label={isEn ? 'Share on Facebook' : 'ចែករំលែកនៅ Facebook'}
+//         >
+//           <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+//             <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+//           </svg>
+//         </button>
+
+//         <button
+//           type="button"
+//           onClick={handleShareTelegram}
+//           className={`${shareButton} bg-[#0088cc] hover:bg-[#006da8]`}
+//           title={isEn ? 'Share on Telegram' : 'ចែករំលែកនៅ Telegram'}
+//           aria-label={isEn ? 'Share on Telegram' : 'ចែករំលែកនៅ Telegram'}
+//         >
+//           <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+//             <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+//           </svg>
+//         </button>
+
+//         <button
+//           type="button"
+//           onClick={copyToClipboard}
+//           className={`${shareButton} bg-gray-700 hover:bg-gray-600`}
+//           title={isEn ? 'Copy link' : 'ចម្លងតំណភ្ជាប់'}
+//           aria-label={isEn ? 'Copy article link' : 'ចម្លងតំណភ្ជាប់'}
+//         >
+//           <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+//             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+//           </svg>
+//         </button>
+//       </div>
+//     )
+//   }
+
+//   return (
+//     <main>
+//       <Header />
+
+//       {/* ========== NEWS BANNER ========== */}
+//       <section
+//         lang={isEn ? 'en' : 'km'}
+//         className="relative overflow-hidden bg-[#009B4D] bg-[radial-gradient(ellipse_at_55%_0%,rgba(190,255,215,0.45),transparent_60%),radial-gradient(circle_at_85%_75%,rgba(120,240,170,0.35),transparent_45%)]"
+//       >
+//         {/* Soft background circles */}
+//         <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-white/5" />
+//         <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-white/5" />
+
+//         <div className="relative mx-auto max-w-[105rem] px-5 py-8 sm:px-8 sm:py-12 lg:py-10">
+//           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-12">
+//             {/* Image: first on phones, right side on desktop */}
+//             <div className="min-w-0 lg:order-2">
+//               <div className="relative aspect-[4/3] w-full lg:aspect-[3/2] overflow-hidden rounded-2xl bg-white/10 shadow-[0_30px_60px_-12px_rgba(0,45,22,0.7),0_12px_28px_rgba(0,45,22,0.35)] ring-1 ring-white/30">
+//                 {article.featuredImage ? (
+//                   <Image
+//                     src={article.featuredImage}
+//                     alt={article.title}
+//                     fill
+//                     priority
+//                     quality={90}
+//                     sizes="(max-width: 1024px) 100vw, 980px"
+//                     className="object-cover object-center"
+//                   />
+//                 ) : (
+//                   <div className="flex h-full items-center justify-center text-sm text-white/70">
+//                     {isEn ? 'No featured image' : 'មិនមានរូបភាព'}
+//                   </div>
+//                 )}
+//               </div>
+//             </div>
+
+//             <div className="min-w-0 lg:order-1">
+//               <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold text-white ring-1 ring-white/15 sm:text-sm">
+//                 <span className="h-2 w-2 rounded-full bg-[#F59E0B]" />
+//                 {isEn ? 'News & Updates' : 'ព័ត៌មាន និងព្រឹត្តិការណ៍'}
+//               </span>
+
+//               {/* text-[clamp()] sets size only, so it cannot override the line height */}
+//               <h1 className={`mt-5 break-words text-[clamp(1.375rem,1rem+1.4vw,2.125rem)] font-bold text-white ${titleLeading}`}>
+//                 {article.title}
+//               </h1>
+
+//               <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5">
+//                 <time dateTime={article.publishedAt} className="inline-flex items-center gap-2 rounded-lg border border-[#A7E8C4] bg-[#E8FFF2] px-4 py-2 text-sm font-semibold text-[#00693A] shadow-sm">
+//                   <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+//                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+//                   </svg>
+//                   {formatDate(article.publishedAt, language as 'en' | 'kh')}
+//                 </time>
+
+//               </div>
+//             </div>
+//           </div>
+//         </div>
+//       </section>
+
+//       {/* ========== ARTICLE CONTENT ========== */}
+//       <article lang={isEn ? 'en' : 'km'} className="bg-white px-5 py-10 sm:px-8 sm:py-14">
+//         {/* Text and photos share one width */}
+//         <div className="mx-auto max-w-5xl">
+//           <div className="mx-auto mb-8 flex max-w-5xl flex-wrap items-center justify-between gap-4">
+//             <Link
+//               href="/news"
+//               className="inline-flex items-center gap-2 text-sm font-medium text-[#13845B] transition-colors hover:text-[#0B3D2C]"
+//             >
+//               <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+//                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+//               </svg>
+//               {isEn ? 'Back to News' : 'ត្រលប់ទៅព័ត៌មាន'}
+//             </Link>
+
+//             {renderShare()}
+//           </div>
+
+//           <div
+//             dangerouslySetInnerHTML={{ __html: contentHtml }}
+//             className={[
+//               'break-words text-[1.0625rem] text-[#33443C] sm:text-lg',
+//               isEn ? '[&_*]:!leading-[1.8]' : '[&_*]:!leading-[2]',
+//               // text column, same width as the photos
+//               '[&_:is(p,h2,h3,h4,ul,ol,blockquote)]:mx-auto [&_:is(p,h2,h3,h4,ul,ol,blockquote)]:max-w-5xl',
+//               '[&_p]:mb-6 [&_u]:no-underline',
+//               // larger opening paragraph
+//               '[&>p:first-of-type]:text-lg [&>p:first-of-type]:text-[#1F2F28] sm:[&>p:first-of-type]:text-xl',
+//               '[&_h2]:mb-4 [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-[#123F30]',
+//               '[&_h3]:mb-3 [&_h3]:mt-8 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-[#123F30]',
+//               '[&_a]:text-[#13845B] [&_a]:underline [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6',
+//               '[&_blockquote]:border-l-4 [&_blockquote]:border-[#13845B] [&_blockquote]:pl-4',
+//               // large photos with square corners
+//               '[&_p:has(img)]:!max-w-5xl [&_figure]:!mx-auto [&_figure]:!w-full',
+//               '[&_img]:mx-auto [&_img]:my-8 [&_img]:block [&_img]:!h-auto [&_img]:!w-full [&_img]:!max-w-full [&_img]:!rounded-none',
+//               '[&_iframe]:max-w-full [&_table]:block [&_table]:overflow-x-auto'
+//             ].join(' ')}
+//           />
+
+//           <div className="mx-auto mt-12 flex max-w-5xl justify-end border-t border-gray-200 pt-6">
+//             {renderShare()}
+//           </div>
+//         </div>
+//       </article>
+
+//       {/* ========== RELATED NEWS ========== */}
+//       <RelatedNews articles={relatedArticles} />
+
+//       <Footer />
+//     </main>
+//   )
+// }
